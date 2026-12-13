@@ -1,0 +1,61 @@
+/* PurePlate brand colours (taken from the logo) */
+:root {
+    --pp-plum: #45274f;        /* logo background */
+    --pp-plum-dark: #331c3b;   /* hover */
+    --pp-lavender: #e5d6eb;    /* logo slogan text */
+    --pp-green: #4f8a5b;       /* "live green" accent */
+    --pp-cream: #faf7fb;       /* page background */
+}
+
+body {
+    font-family: "Nunito", system-ui, sans-serif;
+    background: var(--pp-cream);
+    color: #2b2230;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main { flex: 1; }
+
+a { color: var(--pp-plum); }
+
+/* Logo in the navbar */
+.navbar-brand { color: var(--pp-plum); font-size: 1.4rem; }
+.navbar-brand:hover { color: var(--pp-plum-dark); }
+.logo-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--pp-plum);
+    color: #fff;
+    display: inline-grid;
+    place-items: center;
+}
+.logo-mark svg { width: 20px; height: 20px; }
+
+/* Buttons: Bootstrap's "success" classes recoloured to plum */
+.btn-success { background: var(--pp-plum); border-color: var(--pp-plum); }
+.btn-success:hover,
+.btn-success:focus { background: var(--pp-plum-dark); border-color: var(--pp-plum-dark); }
+.btn-outline-success { color: var(--pp-plum); border-color: var(--pp-plum); }
+.btn-outline-success:hover { background: var(--pp-plum); border-color: var(--pp-plum); color: #fff; }
+
+.form-control:focus {
+    border-color: var(--pp-plum);
+    box-shadow: 0 0 0 .25rem rgba(69, 39, 79, .2);
+}
+
+.auth-card { border: none; border-radius: 1rem; }
+
+.hero-placeholder {
+    aspect-ratio: 4 / 3;
+    background: var(--pp-lavender);
+    display: grid;
+    place-items: center;
+    color: var(--pp-plum);
+}
+
+/* Footer in logo style */
+.site-footer { background: var(--pp-plum); color: #fff; }
+.footer-slogan { color: var(--pp-lavender); }
