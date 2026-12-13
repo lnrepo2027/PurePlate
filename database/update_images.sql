@@ -1,0 +1,40 @@
+-- Points the 36 starting recipes to Barbara's photos.
+-- Run once in phpMyAdmin if you already imported recipes_seed.sql.
+USE `pureplate`;
+
+UPDATE `recipes` SET `image` = 'avocado_toast.jpg' WHERE `title` = 'Avocado Toast with Cherry Tomatoes';
+UPDATE `recipes` SET `image` = 'blueberry_oats.jpg' WHERE `title` = 'Blueberry Overnight Oats';
+UPDATE `recipes` SET `image` = 'banana_pancakes.jpg' WHERE `title` = 'Banana and Peanut Butter Pancakes';
+UPDATE `recipes` SET `image` = 'scrambled_tofu.jpg' WHERE `title` = 'Scrambled Tofu with Spinach';
+UPDATE `recipes` SET `image` = 'mango_chia_pudding.jpg' WHERE `title` = 'Mango Coconut Chia Pudding';
+UPDATE `recipes` SET `image` = 'apple_porridge.jpg' WHERE `title` = 'Apple Cinnamon Porridge';
+UPDATE `recipes` SET `image` = 'quinoa_salad.jpg' WHERE `title` = 'Mediterranean Quinoa Salad';
+UPDATE `recipes` SET `image` = 'chickpea_avocado_salad.jpg' WHERE `title` = 'Chickpea and Avocado Salad';
+UPDATE `recipes` SET `image` = 'lentil_salad.jpg' WHERE `title` = 'Lentil and Roasted Vegetable Salad';
+UPDATE `recipes` SET `image` = 'edamame_salad.jpg' WHERE `title` = 'Asian Edamame Salad';
+UPDATE `recipes` SET `image` = 'beetroot_salad.jpg' WHERE `title` = 'Beetroot and Walnut Salad';
+UPDATE `recipes` SET `image` = 'tofu_caesar_salad.jpg' WHERE `title` = 'Crispy Tofu Caesar Salad';
+UPDATE `recipes` SET `image` = 'pumpkin_soup.jpg' WHERE `title` = 'Creamy Pumpkin Soup';
+UPDATE `recipes` SET `image` = 'red_lentil_soup.jpg' WHERE `title` = 'Red Lentil and Carrot Soup';
+UPDATE `recipes` SET `image` = 'tomato_basil_soup.jpg' WHERE `title` = 'Tomato and Basil Soup';
+UPDATE `recipes` SET `image` = 'broccoli_soup.jpg' WHERE `title` = 'Creamy Broccoli and Potato Soup';
+UPDATE `recipes` SET `image` = 'mushroom_soup.jpg' WHERE `title` = 'Mushroom and Thyme Soup';
+UPDATE `recipes` SET `image` = 'miso_tofu_soup.jpg' WHERE `title` = 'Ginger Miso Soup with Tofu';
+UPDATE `recipes` SET `image` = 'mushroom_pasta.jpg' WHERE `title` = 'Creamy Mushroom Pasta';
+UPDATE `recipes` SET `image` = 'chickpea_curry.jpg' WHERE `title` = 'Chickpea and Spinach Curry';
+UPDATE `recipes` SET `image` = 'teriyaki_tofu.jpg' WHERE `title` = 'Teriyaki Tofu with Rice';
+UPDATE `recipes` SET `image` = 'lentil_bolognese.jpg' WHERE `title` = 'Vegan Lentil Bolognese';
+UPDATE `recipes` SET `image` = 'black_bean_tacos.jpg' WHERE `title` = 'Black Bean and Sweet Potato Tacos';
+UPDATE `recipes` SET `image` = 'stuffed_peppers.jpg' WHERE `title` = 'Stuffed Bell Peppers with Quinoa';
+UPDATE `recipes` SET `image` = 'homemade_hummus.jpg' WHERE `title` = 'Homemade Classic Hummus';
+UPDATE `recipes` SET `image` = 'roasted_chickpeas.jpg' WHERE `title` = 'Crispy Roasted Chickpeas';
+UPDATE `recipes` SET `image` = 'energy_balls.jpg' WHERE `title` = 'Peanut Butter Energy Balls';
+UPDATE `recipes` SET `image` = 'kale_chips.jpg' WHERE `title` = 'Homemade Kale Chips';
+UPDATE `recipes` SET `image` = 'spicy_edamame.jpg' WHERE `title` = 'Spicy Edamame with Sea Salt';
+UPDATE `recipes` SET `image` = 'sweet_potato_fries.jpg' WHERE `title` = 'Baked Sweet Potato Fries';
+UPDATE `recipes` SET `image` = 'chocolate_mousse.jpg' WHERE `title` = 'Vegan Chocolate Mousse';
+UPDATE `recipes` SET `image` = 'strawberry_nice_cream.jpg' WHERE `title` = 'Banana and Strawberry Nice Cream';
+UPDATE `recipes` SET `image` = 'apple_crumble.jpg' WHERE `title` = 'Vegan Apple Crumble';
+UPDATE `recipes` SET `image` = 'coconut_bliss_balls.jpg' WHERE `title` = 'Coconut and Raspberry Bliss Balls';
+UPDATE `recipes` SET `image` = 'baked_pears.jpg' WHERE `title` = 'Baked Pears with Cinnamon and Walnuts';
+UPDATE `recipes` SET `image` = 'vegan_brownies.jpg' WHERE `title` = 'Vegan Chocolate Brownies';
