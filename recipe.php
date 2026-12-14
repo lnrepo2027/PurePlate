@@ -4,10 +4,13 @@ session_start();
 require_once "components/db_connect.php";
 require_once "components/functions.php";
 
-// US04 Recipe details
+// US04 Recipe details + US09 Add the recipe to the weekly planner
 
 $row = null;
 $diets = [];
+$planMessage = "";
+$mealDate = "";
+$mealType = "";
 
 if (isset($_GET["id"])) {
 
@@ -34,6 +37,48 @@ if (isset($_GET["id"])) {
                      WHERE recipe_diets.recipe_id = {$row['id']}";
         $resultDiets = mysqli_query($connect, $sqlDiets);
         $diets = mysqli_fetch_all($resultDiets, MYSQLI_ASSOC);
+    }
+}
+
+
+// ---------- ADD TO PLANNER (only users) ----------
+
+if ($row && isset($_SESSION["user"]) && isset($_POST["add-plan"])) {
+
+    $mealDate = trim($_POST["meal_date"]);
+    $mealType = trim($_POST["meal_type"]);
+
+    if (empty($mealDate)) {
+        $planMessage = "<div class='alert alert-danger'>Please choose a date.</div>";
+    } elseif ($mealType != "breakfast" && $mealType != "lunch" && $mealType != "dinner" && $mealType != "dessert") {
+        $planMessage = "<div class='alert alert-danger'>Please choose a meal.</div>";
+    } else {
+        try {
+            // Is there already a recipe in this slot? (US09: one recipe per slot)
+            $sql = "SELECT id FROM meal_plans WHERE user_id = ? AND meal_date = ? AND meal_type = ?";
+            $stmt = mysqli_prepare($connect, $sql);
+            mysqli_stmt_bind_param($stmt, "iss", $_SESSION["user"], $mealDate, $mealType);
+            mysqli_stmt_execute($stmt);
+            $result = mysqli_stmt_get_result($stmt);
+
+            if (mysqli_num_rows($result) == 1) {
+                // replace the recipe in this slot
+                $plan = mysqli_fetch_assoc($result);
+                $sql = "UPDATE meal_plans SET recipe_id = ? WHERE id = ?";
+                $stmt = mysqli_prepare($connect, $sql);
+                mysqli_stmt_bind_param($stmt, "ii", $row["id"], $plan["id"]);
+            } else {
+                // add a new meal
+                $sql = "INSERT INTO meal_plans (user_id, recipe_id, meal_date, meal_type) VALUES (?, ?, ?, ?)";
+                $stmt = mysqli_prepare($connect, $sql);
+                mysqli_stmt_bind_param($stmt, "iiss", $_SESSION["user"], $row["id"], $mealDate, $mealType);
+            }
+
+            mysqli_stmt_execute($stmt);
+            $planMessage = "<div class='alert alert-success'>Added to your meal planner! <a href='home.php'>Open my planner</a></div>";
+        } catch (mysqli_sql_exception $e) {
+            $planMessage = "<div class='alert alert-danger'>Please choose a valid date.</div>";
+        }
     }
 }
 
@@ -65,11 +110,11 @@ require "components/header.php";
             <!-- IMAGE -->
             <div class="col-lg-6">
                 <div class="ratio ratio-4x3 rounded-4 overflow-hidden shadow-sm">
-                    <img src="images/recipes/<?= $row["image"] ?>" class="object-fit-cover" alt="<?= e($row["title"]) ?>">
+                    <img src="images/recipes/<?= e($row["image"]) ?>" class="object-fit-cover" alt="<?= e($row["title"]) ?>">
                 </div>
             </div>
 
-            <!-- TITLE AND FACTS -->
+            <!-- TITLE, FACTS AND ADD TO PLANNER -->
             <div class="col-lg-6">
                 <span class="badge text-bg-light border mb-2"><?= e($row["category"]) ?></span>
                 <h1 class="fw-bold"><?= e($row["title"]) ?></h1>
@@ -83,11 +128,37 @@ require "components/header.php";
                     <?php } ?>
                 </div>
 
-                <?php if (isset($_SESSION["user"])) { ?>
-                    <a href="home.php" class="btn btn-success rounded-pill px-4">Plan this meal</a>
-                <?php } elseif (!isset($_SESSION["adm"])) { ?>
-                    <a href="login.php" class="btn btn-success rounded-pill px-4">Log in to plan this meal</a>
-                <?php } ?>
+                <div id="add-to-planner">
+                    <?php if (isset($_SESSION["user"])) { ?>
+
+                        <?= $planMessage ?>
+
+                        <form method="post" action="recipe.php?id=<?= $row["id"] ?>#add-to-planner"
+                              class="card border-0 shadow-sm rounded-4 p-3">
+                            <p class="fw-bold mb-2">Add to my meal planner</p>
+                            <div class="row g-2">
+                                <div class="col-sm-5">
+                                    <input type="date" name="meal_date" class="form-control" value="<?= e($mealDate) ?>" required>
+                                </div>
+                                <div class="col-sm-4">
+                                    <select name="meal_type" class="form-select" required>
+                                        <option value="">Meal</option>
+                                        <option value="breakfast" <?= $mealType == "breakfast" ? "selected" : "" ?>>Breakfast</option>
+                                        <option value="lunch" <?= $mealType == "lunch" ? "selected" : "" ?>>Lunch</option>
+                                        <option value="dinner" <?= $mealType == "dinner" ? "selected" : "" ?>>Dinner</option>
+                                        <option value="dessert" <?= $mealType == "dessert" ? "selected" : "" ?>>Dessert</option>
+                                    </select>
+                                </div>
+                                <div class="col-sm-3">
+                                    <button type="submit" name="add-plan" class="btn btn-success w-100">+ Add</button>
+                                </div>
+                            </div>
+                        </form>
+
+                    <?php } elseif (!isset($_SESSION["adm"])) { ?>
+                        <a href="login.php" class="btn btn-success rounded-pill px-4">Log in to plan this meal</a>
+                    <?php } ?>
+                </div>
             </div>
 
             <!-- INGREDIENTS (saved one per line) -->
