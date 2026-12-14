@@ -128,6 +128,14 @@ require "components/header.php";
                     <?php } ?>
                 </div>
 
+                <!-- EDIT / DELETE: only for the owner of the recipe or an admin (US07, US08) -->
+                <?php if ((isset($_SESSION["user"]) && $_SESSION["user"] == $row["user_id"]) || isset($_SESSION["adm"])) { ?>
+                    <div class="mb-4">
+                        <a href="edit_recipe.php?id=<?= $row["id"] ?>" class="btn btn-outline-success rounded-pill px-4 me-2">Edit</a>
+                        <a href="delete_recipe.php?id=<?= $row["id"] ?>" class="btn btn-outline-danger rounded-pill px-4">Delete</a>
+                    </div>
+                <?php } ?>
+
                 <div id="add-to-planner">
                     <?php if (isset($_SESSION["user"])) { ?>
 
