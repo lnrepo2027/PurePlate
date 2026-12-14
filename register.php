@@ -1,70 +1,94 @@
 <?php
 session_start();
+
 require_once "components/db_connect.php";
 require_once "components/functions.php";
 
-// Logged-in people don't need to register again
-if (isset($_SESSION["user"])) { header("Location: home.php"); exit; }
-if (isset($_SESSION["adm"]))  { header("Location: dashboard.php"); exit; }
+// Logged-in people don't need to register again (Day 9)
+if (isset($_SESSION["user"])) {
+    header("Location: home.php");
+    exit;
+}
+if (isset($_SESSION["adm"])) {
+    header("Location: dashboard.php");
+    exit;
+}
 
-$errors = [];
-$name = $email = "";
+$error = false; // by default there is no error
+$name = $email = ""; // define variables and set them to empty strings
+$nameError = $emailError = $passError = $confirmError = ""; // error messages
+$message = "";
 
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    // 1. Read the form
-    $name     = cleanInput($_POST["name"] ?? "");
-    $email    = strtolower(cleanInput($_POST["email"] ?? ""));
-    $password = $_POST["password"] ?? "";          // never strip/trim a password
-    $confirm  = $_POST["confirm_password"] ?? "";
+if (isset($_POST["sign-up"])) {
 
-    // 2. Server-side validation (US01)
-    if ($name === "") {
-        $errors["name"] = "Please enter your name.";
-    } elseif (mb_strlen($name) < 2 || mb_strlen($name) > 100) {
-        $errors["name"] = "Name must be between 2 and 100 characters.";
-    } elseif (!preg_match("/^[\p{L}\s'-]+$/u", $name)) {
-        $errors["name"] = "Name can only contain letters, spaces, - and '.";
+    $name = cleanInputs($_POST["name"]);
+    $email = cleanInputs($_POST["email"]);
+    $password = trim($_POST["password"]); // only trim the password
+    $confirm = trim($_POST["confirm_password"]);
+
+    // Name
+    if (empty($name)) {
+        $error = true;
+        $nameError = "Please, enter your name.";
+    } elseif (strlen($name) < 2) {
+        $error = true;
+        $nameError = "Name must have at least 2 characters.";
+    } elseif (!preg_match("/^[a-zA-Z\s]+$/", $name)) {
+        $error = true;
+        $nameError = "Name must contain only letters and spaces.";
     }
 
-    if ($email === "") {
-        $errors["email"] = "Please enter your email.";
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $errors["email"] = "Please enter a valid email address.";
+    // Email
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $error = true;
+        $emailError = "Please enter a valid email address.";
     } else {
-        // Email must be unique (prepared statement = safe from SQL injection)
-        $stmt = mysqli_prepare($connect, "SELECT id FROM users WHERE email = ?");
+        // Is the email already used? (prepared statement, Day 11)
+        $sql = "SELECT id FROM users WHERE email = ?";
+        $stmt = mysqli_prepare($connect, $sql);
         mysqli_stmt_bind_param($stmt, "s", $email);
         mysqli_stmt_execute($stmt);
-        mysqli_stmt_store_result($stmt);
-        if (mysqli_stmt_num_rows($stmt) > 0) {
-            $errors["email"] = "This email is already registered.";
+        $result = mysqli_stmt_get_result($stmt);
+
+        if (mysqli_num_rows($result) != 0) {
+            $error = true;
+            $emailError = "This email is already registered.";
         }
-        mysqli_stmt_close($stmt);
     }
 
-    if (strlen($password) < 8) {
-        $errors["password"] = "Password must be at least 8 characters.";
-    } elseif (!preg_match("/[A-Za-z]/", $password) || !preg_match("/\d/", $password)) {
-        $errors["password"] = "Password needs at least one letter and one number.";
+    // Password
+    if (empty($password)) {
+        $error = true;
+        $passError = "Password can't be empty!";
+    } elseif (strlen($password) < 8) {
+        $error = true;
+        $passError = "Password must have at least 8 characters.";
+    } elseif (!preg_match("/[a-zA-Z]/", $password) || !preg_match("/[0-9]/", $password)) {
+        $error = true;
+        $passError = "Password needs at least one letter and one number.";
     }
 
-    if ($confirm !== $password) {
-        $errors["confirm_password"] = "Passwords do not match.";
+    // Confirm password
+    if ($confirm != $password) {
+        $error = true;
+        $confirmError = "Passwords do not match.";
     }
 
-    // 3. Save the user
-    if (empty($errors)) {
-        $hash = password_hash($password, PASSWORD_DEFAULT);   // secure, salted hash
+    // Save the user if there is no error
+    if (!$error) {
+        $password = hash("sha256", $password);
 
-        $stmt = mysqli_prepare($connect, "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)");
-        mysqli_stmt_bind_param($stmt, "sss", $name, $email, $hash);
+        $sql = "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)";
+        $stmt = mysqli_prepare($connect, $sql);
+        mysqli_stmt_bind_param($stmt, "sss", $name, $email, $password);
 
         if (mysqli_stmt_execute($stmt)) {
-            $_SESSION["flash"] = "Your account was created. Please log in.";
-            header("Location: login.php");
-            exit;
+            $message = "<div class='alert alert-success'>Your account was created. You will be sent to the login page...</div>";
+            header("refresh: 3; url=login.php");
+            $name = $email = "";
+        } else {
+            $message = "<div class='alert alert-danger'>Something went wrong, please try again.</div>";
         }
-        $errors["general"] = "Something went wrong. Please try again.";
     }
 }
 
@@ -79,45 +103,39 @@ require "components/header.php";
                     <h1 class="h3 mb-1">Create your account</h1>
                     <p class="text-muted mb-4">Plan fresh. Eat green.</p>
 
-                    <?php if (isset($errors["general"])): ?>
-                        <div class="alert alert-danger"><?= e($errors["general"]) ?></div>
-                    <?php endif; ?>
+                    <?= $message ?>
 
-                    <form method="post" action="register.php" class="needs-validation" novalidate>
+                    <form method="post" autocomplete="off">
                         <div class="mb-3">
                             <label for="name" class="form-label">Name</label>
-                            <input type="text" id="name" name="name" value="<?= e($name) ?>"
-                                   class="form-control <?= isset($errors["name"]) ? "is-invalid" : "" ?>"
-                                   required minlength="2" maxlength="100">
-                            <div class="invalid-feedback"><?= e($errors["name"] ?? "Please enter your name (2–100 characters).") ?></div>
+                            <input type="text" id="name" name="name" value="<?= $name ?>"
+                                   class="form-control" required minlength="2" maxlength="100">
+                            <span class="text-danger"><?= $nameError ?></span>
                         </div>
 
                         <div class="mb-3">
                             <label for="email" class="form-label">Email</label>
-                            <input type="email" id="email" name="email" value="<?= e($email) ?>"
-                                   class="form-control <?= isset($errors["email"]) ? "is-invalid" : "" ?>"
-                                   required maxlength="255">
-                            <div class="invalid-feedback"><?= e($errors["email"] ?? "Please enter a valid email address.") ?></div>
+                            <input type="email" id="email" name="email" value="<?= $email ?>"
+                                   class="form-control" required maxlength="255">
+                            <span class="text-danger"><?= $emailError ?></span>
                         </div>
 
                         <div class="mb-3">
                             <label for="password" class="form-label">Password</label>
                             <input type="password" id="password" name="password"
-                                   class="form-control <?= isset($errors["password"]) ? "is-invalid" : "" ?>"
-                                   required minlength="8" pattern="(?=.*[A-Za-z])(?=.*\d).{8,}">
+                                   class="form-control" required minlength="8">
                             <div class="form-text">At least 8 characters, with a letter and a number.</div>
-                            <div class="invalid-feedback"><?= e($errors["password"] ?? "At least 8 characters, with a letter and a number.") ?></div>
+                            <span class="text-danger"><?= $passError ?></span>
                         </div>
 
                         <div class="mb-4">
                             <label for="confirm_password" class="form-label">Confirm password</label>
                             <input type="password" id="confirm_password" name="confirm_password"
-                                   class="form-control <?= isset($errors["confirm_password"]) ? "is-invalid" : "" ?>"
-                                   required>
-                            <div class="invalid-feedback"><?= e($errors["confirm_password"] ?? "Passwords do not match.") ?></div>
+                                   class="form-control" required>
+                            <span class="text-danger"><?= $confirmError ?></span>
                         </div>
 
-                        <button type="submit" class="btn btn-success w-100">Sign up</button>
+                        <button type="submit" name="sign-up" class="btn btn-success w-100">Sign up</button>
                     </form>
 
                     <p class="text-center mt-4 mb-0">Already have an account? <a href="login.php">Log in</a></p>

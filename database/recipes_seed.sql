@@ -5,7 +5,7 @@ USE `pureplate`;
 -- Owner of the starting recipes: the PurePlate admin account.
 -- Login: admin@pureplate.com / PurePlate2026  (change it after the first login)
 INSERT IGNORE INTO `users` (`name`, `email`, `password_hash`, `role`)
-VALUES ('PurePlate Team', 'admin@pureplate.com', '$2y$10$Q3f5LNv4vOZQIuE43gFt/OVsuxi1/HqQ48z5F4ZjbwV8l/kp5TPU6', 'admin');
+VALUES ('PurePlate Team', 'admin@pureplate.com', 'dac251846cfa8a292da012153fa57ce33702ce5d88899565b452dbf541e99c3f', 'admin');
 SET @admin_id = (SELECT `id` FROM `users` WHERE `email` = 'admin@pureplate.com');
 
 -- Breakfast: Avocado Toast with Cherry Tomatoes

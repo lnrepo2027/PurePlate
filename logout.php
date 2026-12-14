@@ -1,13 +1,11 @@
 <?php
 session_start();
 
-// Empty the session, delete the cookie, destroy it (US02: logout ends the session)
-$_SESSION = [];
-if (ini_get("session.use_cookies")) {
-    $p = session_get_cookie_params();
-    setcookie(session_name(), "", time() - 42000, $p["path"], $p["domain"], $p["secure"], $p["httponly"]);
-}
-session_destroy();
+// Day 9: end the session completely
+unset($_SESSION["user"]); // removing the value from the session "user"
+unset($_SESSION["adm"]); // removing the value from the session "adm"
+session_unset(); // free all session variables
+session_destroy(); // delete all data registered in this session
 
 header("Location: login.php");
 exit;

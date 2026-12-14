@@ -1,37 +1,34 @@
 <?php
-// Small helpers used on every page
+// Functions we use on many pages
 
-// Safely print user data into HTML (prevents XSS)
+// Day 8: clean text from forms (NOT for passwords)
+function cleanInputs($input)
+{
+    $data = trim($input); // removing extra spaces, tabs, and newlines
+    $data = strip_tags($data); // removing any tags
+    $data = htmlspecialchars($data); // converting special characters to HTML entities
+    return $data;
+}
+
+// Print text from the database safely into HTML
 function e($value)
 {
-    return htmlspecialchars($value ?? "", ENT_QUOTES, "UTF-8");
+    return htmlspecialchars($value);
 }
 
-// Clean text input (NOT for passwords - passwords are never changed)
-function cleanInput($value)
-{
-    return trim(strip_tags($value ?? ""));
-}
-
-// Is anyone logged in?
+// Is a user or an admin logged in?
 function isLoggedIn()
 {
-    return isset($_SESSION["user"]) || isset($_SESSION["adm"]);
+    if (isset($_SESSION["user"]) || isset($_SESSION["adm"])) {
+        return true;
+    }
+    return false;
 }
 
-// Put at the top of pages that need a login
+// Day 9: send people who are not logged in to the login page
 function requireLogin()
 {
-    if (!isLoggedIn()) {
-        header("Location: login.php");
-        exit;
-    }
-}
-
-// Put at the top of admin-only pages
-function requireAdmin()
-{
-    if (!isset($_SESSION["adm"])) {
+    if (!isset($_SESSION["user"]) && !isset($_SESSION["adm"])) {
         header("Location: login.php");
         exit;
     }

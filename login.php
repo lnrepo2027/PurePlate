@@ -1,54 +1,69 @@
 <?php
-session_start();
+session_start(); // creates a session or resumes the current one
+
 require_once "components/db_connect.php";
 require_once "components/functions.php";
 
-// Already logged in? Send them to the right page
-if (isset($_SESSION["user"])) { header("Location: home.php"); exit; }
-if (isset($_SESSION["adm"]))  { header("Location: dashboard.php"); exit; }
+// Already logged in? (Day 9)
+if (isset($_SESSION["user"])) {
+    header("Location: home.php");
+    exit;
+}
+if (isset($_SESSION["adm"])) {
+    header("Location: dashboard.php");
+    exit;
+}
 
-$error = "";
+$error = false; // by default there is no error
 $email = "";
+$emailError = $passError = "";
+$message = "";
 
-// Message from register.php (shown once)
-$flash = $_SESSION["flash"] ?? "";
-unset($_SESSION["flash"]);
+if (isset($_POST["login"])) {
 
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $email    = strtolower(cleanInput($_POST["email"] ?? ""));
-    $password = $_POST["password"] ?? "";
+    $email = cleanInputs($_POST["email"]);
+    $password = trim($_POST["password"]); // only trim the password
 
-    if ($email === "" || $password === "") {
-        $error = "Please enter your email and password.";
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $error = "Please enter a valid email address.";
-    } else {
-        // 1. Find the user by email
-        $stmt = mysqli_prepare($connect, "SELECT id, name, password_hash, role, is_blocked FROM users WHERE email = ?");
-        mysqli_stmt_bind_param($stmt, "s", $email);
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $error = true;
+        $emailError = "Please enter a valid email address.";
+    }
+
+    if (empty($password)) {
+        $error = true;
+        $passError = "Password can't be empty!";
+    }
+
+    if (!$error) {
+        $password = hash("sha256", $password);
+
+        // Prepared statement (Day 11)
+        $sql = "SELECT * FROM users WHERE email = ? AND password_hash = ?";
+        $stmt = mysqli_prepare($connect, $sql);
+        mysqli_stmt_bind_param($stmt, "ss", $email, $password);
         mysqli_stmt_execute($stmt);
         $result = mysqli_stmt_get_result($stmt);
         $row = mysqli_fetch_assoc($result);
-        mysqli_stmt_close($stmt);
 
-        // 2. Check the password against the stored hash (US02)
-        if (!$row || !password_verify($password, $row["password_hash"])) {
-            $error = "Wrong email or password.";               // same message for both: don't reveal which
-        } elseif ($row["is_blocked"]) {
-            $error = "Your account has been blocked. Please contact the PurePlate team.";
-        } else {
-            // 3. Log in: new session id (prevents session fixation), then store id
-            session_regenerate_id(true);
-            $_SESSION["name"] = $row["name"];
+        if (mysqli_num_rows($result) == 1) {
 
-            if ($row["role"] === "admin") {
-                $_SESSION["adm"] = $row["id"];
-                header("Location: dashboard.php");
+            if ($row["is_blocked"] == 1) {
+                // US02: blocked users cannot log in
+                $message = "<div class='alert alert-danger'>Your account has been blocked. Please contact the PurePlate team.</div>";
             } else {
-                $_SESSION["user"] = $row["id"];
-                header("Location: home.php");
+                $_SESSION["name"] = $row["name"];
+
+                if ($row["role"] == "admin") {
+                    $_SESSION["adm"] = $row["id"]; // session for the admin
+                    header("Location: dashboard.php");
+                } else {
+                    $_SESSION["user"] = $row["id"]; // session for the user
+                    header("Location: home.php");
+                }
+                exit;
             }
-            exit;
+        } else {
+            $message = "<div class='alert alert-danger'>Wrong email or password.</div>";
         }
     }
 }
@@ -64,26 +79,21 @@ require "components/header.php";
                     <h1 class="h3 mb-1">Welcome back</h1>
                     <p class="text-muted mb-4">Log in to plan your week.</p>
 
-                    <?php if ($flash): ?>
-                        <div class="alert alert-success"><?= e($flash) ?></div>
-                    <?php endif; ?>
-                    <?php if ($error): ?>
-                        <div class="alert alert-danger"><?= e($error) ?></div>
-                    <?php endif; ?>
+                    <?= $message ?>
 
-                    <form method="post" action="login.php" class="needs-validation" novalidate>
+                    <form method="post" autocomplete="off">
                         <div class="mb-3">
                             <label for="email" class="form-label">Email</label>
-                            <input type="email" id="email" name="email" value="<?= e($email) ?>"
+                            <input type="email" id="email" name="email" value="<?= $email ?>"
                                    class="form-control" required>
-                            <div class="invalid-feedback">Please enter a valid email address.</div>
+                            <span class="text-danger"><?= $emailError ?></span>
                         </div>
                         <div class="mb-4">
                             <label for="password" class="form-label">Password</label>
                             <input type="password" id="password" name="password" class="form-control" required>
-                            <div class="invalid-feedback">Please enter your password.</div>
+                            <span class="text-danger"><?= $passError ?></span>
                         </div>
-                        <button type="submit" class="btn btn-success w-100">Log in</button>
+                        <button type="submit" name="login" class="btn btn-success w-100">Log in</button>
                     </form>
 
                     <p class="text-center mt-4 mb-0">No account yet? <a href="register.php">Sign up</a></p>

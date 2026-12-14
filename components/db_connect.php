@@ -1,24 +1,20 @@
 <?php
-// Database connection that works for both of us:
-// - Barbara: MAMP on a Mac  (port 8889, password "root")
-// - Laleh:   WAMP on Windows (port 3306, empty password)
-// PHP_OS_FAMILY tells us which computer the code is running on.
+// Database connection (Day 8)
+// First we try Laleh's WAMP settings (Windows).
+// If that fails, we try Barbara's MAMP settings (Mac).
 
-$localhost = "127.0.0.1";
-$username  = "root";
-$dbname    = "pureplate";
-
-if (PHP_OS_FAMILY === "Darwin") {      // macOS -> MAMP
-    $password = "root";
-    $port     = 8889;
-} else {                               // Windows -> WAMP
-    $password = "";
-    $port     = 3306;
-}
+$localhost = "localhost";
+$username = "root";
+$password = "";
+$dbname = "pureplate";
 
 try {
-    $connect = mysqli_connect($localhost, $username, $password, $dbname, $port);
-    mysqli_set_charset($connect, "utf8mb4");
+    $connect = mysqli_connect($localhost, $username, $password, $dbname);
 } catch (mysqli_sql_exception $e) {
-    die("Connection failed: " . $e->getMessage());
+    try {
+        // MAMP: password "root" and port 8889
+        $connect = mysqli_connect("127.0.0.1", "root", "root", $dbname, 8889);
+    } catch (mysqli_sql_exception $e) {
+        die("Connection failed: " . $e->getMessage());
+    }
 }

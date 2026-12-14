@@ -63,3 +63,6 @@ a { color: var(--pp-plum); }
 /* Recipe cards lift a little on hover */
 .recipe-card { transition: transform .15s ease, box-shadow .15s ease; }
 .recipe-card:hover { transform: translateY(-3px); box-shadow: 0 .5rem 1.25rem rgba(69, 39, 79, .15) !important; }
+
+/* Ingredients and instructions are saved one per line - show each on its own line */
+.recipe-text { white-space: pre-line; line-height: 1.9; }

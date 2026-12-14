@@ -6,35 +6,44 @@ require_once "components/functions.php";
 
 // US04 Recipe details
 
-$id = filter_var($_GET["id"] ?? 0, FILTER_VALIDATE_INT);
-$recipe = null;
+$row = null;
+$diets = [];
 
-if ($id && $id > 0) {
+if (isset($_GET["id"])) {
 
-    $sql = "SELECT
-                recipes.*,
-                categories.name AS category,
-                users.name AS author,
-                GROUP_CONCAT(dietary_types.name ORDER BY dietary_types.id SEPARATOR '|') AS diets
+    $id = $_GET["id"];
+
+    // Prepared statement (Day 11) - "i" means the id must be a number
+    $sql = "SELECT recipes.*, categories.name AS category, users.name AS author
             FROM recipes
             JOIN categories ON recipes.category_id = categories.id
             JOIN users ON recipes.user_id = users.id
-            LEFT JOIN recipe_diets ON recipes.id = recipe_diets.recipe_id
-            LEFT JOIN dietary_types ON recipe_diets.dietary_type_id = dietary_types.id
-            WHERE recipes.id = ?
-            GROUP BY recipes.id";
-
+            WHERE recipes.id = ?";
     $stmt = mysqli_prepare($connect, $sql);
     mysqli_stmt_bind_param($stmt, "i", $id);
     mysqli_stmt_execute($stmt);
-    $recipe = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+    $result = mysqli_stmt_get_result($stmt);
+
+    if (mysqli_num_rows($result) == 1) {
+        $row = mysqli_fetch_assoc($result);
+
+        // Dietary types of this recipe
+        $sqlDiets = "SELECT dietary_types.name
+                     FROM recipe_diets
+                     JOIN dietary_types ON recipe_diets.dietary_type_id = dietary_types.id
+                     WHERE recipe_diets.recipe_id = {$row['id']}";
+        $resultDiets = mysqli_query($connect, $sqlDiets);
+        $diets = mysqli_fetch_all($resultDiets, MYSQLI_ASSOC);
+    }
 }
 
-if (!$recipe) {
-    http_response_code(404);
-}
+mysqli_close($connect);
 
-$pageTitle = $recipe ? $recipe["title"] : "Recipe not found";
+if ($row) {
+    $pageTitle = $row["title"];
+} else {
+    $pageTitle = "Recipe not found";
+}
 
 require "components/header.php";
 ?>
@@ -43,92 +52,60 @@ require "components/header.php";
 
     <a href="recipes.php" class="btn btn-outline-success mb-4">&larr; Back to Recipes</a>
 
-    <?php if (!$recipe) { ?>
+    <?php if (!$row) { ?>
 
         <div class="alert alert-light border text-center py-5">
-            <div class="display-6 mb-2">🥕</div>
-            <p class="mb-0">This recipe doesn't exist (anymore).</p>
+            <p class="mb-0">This recipe doesn't exist.</p>
         </div>
 
-    <?php } else {
-
-        // Stored one per line in the database
-        $ingredients = array_filter(array_map("trim", explode("\n", $recipe["ingredients"])));
-        $steps = array_filter(array_map("trim", explode("\n", $recipe["instructions"])));
-        $diets = array_filter(explode("|", $recipe["diets"] ?? ""));
-    ?>
+    <?php } else { ?>
 
         <div class="row g-4 g-lg-5">
 
             <!-- IMAGE -->
-
             <div class="col-lg-6">
                 <div class="ratio ratio-4x3 rounded-4 overflow-hidden shadow-sm">
-                    <?php if (!empty($recipe["image"])) { ?>
-                        <img src="images/recipes/<?= e(basename($recipe["image"])) ?>"
-                             class="object-fit-cover" alt="<?= e($recipe["title"]) ?>">
-                    <?php } else { ?>
-                        <div class="bg-light d-flex align-items-center justify-content-center">No image</div>
-                    <?php } ?>
+                    <img src="images/recipes/<?= $row["image"] ?>" class="object-fit-cover" alt="<?= e($row["title"]) ?>">
                 </div>
             </div>
 
-
             <!-- TITLE AND FACTS -->
-
             <div class="col-lg-6">
-
-                <span class="badge text-bg-light border mb-2"><?= e($recipe["category"]) ?></span>
-
-                <h1 class="fw-bold"><?= e($recipe["title"]) ?></h1>
-
-                <p class="text-muted">by <?= e($recipe["author"]) ?></p>
-
-                <p class="fs-5 mb-3">⏱ <?= (int)$recipe["cooking_time"] ?> min</p>
+                <span class="badge text-bg-light border mb-2"><?= e($row["category"]) ?></span>
+                <h1 class="fw-bold"><?= e($row["title"]) ?></h1>
+                <p class="text-muted">by <?= e($row["author"]) ?></p>
+                <p class="fs-5 mb-3">⏱ <?= $row["cooking_time"] ?> min</p>
 
                 <div class="mb-4">
                     <span class="badge rounded-pill bg-success m-1">🌱 Vegan</span>
                     <?php foreach ($diets as $diet) { ?>
-                        <span class="badge rounded-pill text-bg-light border m-1"><?= e($diet) ?></span>
+                        <span class="badge rounded-pill text-bg-light border m-1"><?= $diet["name"] ?></span>
                     <?php } ?>
                 </div>
 
                 <?php if (isset($_SESSION["user"])) { ?>
                     <a href="home.php" class="btn btn-success rounded-pill px-4">Plan this meal</a>
-                <?php } elseif (!isLoggedIn()) { ?>
+                <?php } elseif (!isset($_SESSION["adm"])) { ?>
                     <a href="login.php" class="btn btn-success rounded-pill px-4">Log in to plan this meal</a>
                 <?php } ?>
-
             </div>
 
-
-            <!-- INGREDIENTS -->
-
+            <!-- INGREDIENTS (saved one per line) -->
             <div class="col-lg-5">
                 <div class="card border-0 shadow-sm rounded-4 h-100">
                     <div class="card-body p-4">
                         <h2 class="h4 fw-bold mb-3">Ingredients</h2>
-                        <ul class="mb-0">
-                            <?php foreach ($ingredients as $ingredient) { ?>
-                                <li class="mb-1"><?= e($ingredient) ?></li>
-                            <?php } ?>
-                        </ul>
+                        <p class="recipe-text mb-0"><?= e($row["ingredients"]) ?></p>
                     </div>
                 </div>
             </div>
 
-
-            <!-- INSTRUCTIONS -->
-
+            <!-- INSTRUCTIONS (saved one step per line) -->
             <div class="col-lg-7">
                 <div class="card border-0 shadow-sm rounded-4 h-100">
                     <div class="card-body p-4">
                         <h2 class="h4 fw-bold mb-3">Instructions</h2>
-                        <ol class="mb-0">
-                            <?php foreach ($steps as $step) { ?>
-                                <li class="mb-2"><?= e($step) ?></li>
-                            <?php } ?>
-                        </ol>
+                        <p class="recipe-text mb-0"><?= e($row["instructions"]) ?></p>
                     </div>
                 </div>
             </div>
