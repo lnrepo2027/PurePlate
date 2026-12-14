@@ -34,16 +34,19 @@
             <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
                 <li class="nav-item"><a class="nav-link" href="index.php">Home</a></li>
                 <li class="nav-item"><a class="nav-link" href="recipes.php">Recipes</a></li>
-                <?php if (isLoggedIn()): ?>
+                <?php if (isset($_SESSION["user"])) { ?>
                     <li class="nav-item"><a class="nav-link" href="home.php">Meal Planner</a></li>
-                    <?php if (isset($_SESSION["adm"])): ?>
-                        <li class="nav-item"><a class="nav-link" href="dashboard.php">Dashboard</a></li>
-                    <?php endif; ?>
+                <?php } ?>
+                <?php if (isset($_SESSION["adm"])) { ?>
+                    <li class="nav-item"><a class="nav-link" href="dashboard.php">Dashboard</a></li>
+                <?php } ?>
+                <?php if (isLoggedIn()) { ?>
+                    <li class="nav-item"><a class="nav-link" href="profile.php">Profile</a></li>
                     <li class="nav-item"><a class="btn btn-outline-success" href="logout.php">Logout</a></li>
-                <?php else: ?>
+                <?php } else { ?>
                     <li class="nav-item"><a class="nav-link" href="login.php">Login</a></li>
                     <li class="nav-item"><a class="btn btn-outline-success" href="register.php">Sign up</a></li>
-                <?php endif; ?>
+                <?php } ?>
             </ul>
         </div>
     </div>
