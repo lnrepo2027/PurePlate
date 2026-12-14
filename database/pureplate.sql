@@ -71,6 +71,7 @@ CREATE TABLE `meal_plans` (
   `meal_date` DATE NOT NULL,
   `meal_type` ENUM('breakfast','lunch','dinner','dessert') NOT NULL,
   PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_meal_slot` (`user_id`, `meal_date`, `meal_type`),
   CONSTRAINT `fk_mp_user` FOREIGN KEY (`user_id`)
     REFERENCES `users`(`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_mp_recipe` FOREIGN KEY (`recipe_id`)

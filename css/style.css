@@ -59,3 +59,7 @@ a { color: var(--pp-plum); }
 /* Footer in logo style */
 .site-footer { background: var(--pp-plum); color: #fff; }
 .footer-slogan { color: var(--pp-lavender); }
+
+/* Recipe cards lift a little on hover */
+.recipe-card { transition: transform .15s ease, box-shadow .15s ease; }
+.recipe-card:hover { transform: translateY(-3px); box-shadow: 0 .5rem 1.25rem rgba(69, 39, 79, .15) !important; }

@@ -33,7 +33,7 @@
         <div class="collapse navbar-collapse" id="mainNav">
             <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
                 <li class="nav-item"><a class="nav-link" href="index.php">Home</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Recipes</a></li>
+                <li class="nav-item"><a class="nav-link" href="recipes.php">Recipes</a></li>
                 <?php if (isLoggedIn()): ?>
                     <li class="nav-item"><a class="nav-link" href="home.php">Meal Planner</a></li>
                     <?php if (isset($_SESSION["adm"])): ?>
