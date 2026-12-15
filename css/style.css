@@ -204,3 +204,48 @@ h2 {
   background-color: #302c27;
   color: white;
 }
+
+/* Elegant purple design */
+
+:root {
+  --pp-plum: #45274f;
+  --pp-plum-dark: #331c3b;
+  --pp-terracotta: #45274f;
+}
+
+.pp-navbar {
+  background-color: var(--pp-plum);
+}
+
+.pp-navbar .navbar-brand,
+.pp-navbar .navbar-brand:hover,
+.pp-navbar .nav-link {
+  color: white;
+}
+
+.pp-navbar .nav-link:hover,
+.pp-navbar .nav-link.active {
+  color: white;
+  text-decoration: underline;
+}
+
+.pp-navbar .btn-outline-success {
+  background-color: transparent;
+  border-color: white;
+  color: white;
+}
+
+.pp-navbar .btn-outline-success:hover {
+  background-color: white;
+  color: var(--pp-plum);
+}
+
+.navbar-toggler-icon {
+  filter: invert(1);
+}
+
+.btn-success:hover,
+.btn-success:focus {
+  background-color: var(--pp-plum-dark);
+  border-color: var(--pp-plum-dark);
+}
