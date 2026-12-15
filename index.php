@@ -25,20 +25,24 @@ require "components/header.php";
 
 <!-- HERO SECTION -->
 
-<section class="container py-5">
+<section class="container py-5 hero-section">
 
     <div class="row align-items-center g-4">
 
         <div class="col-lg-6">
 
-            <span class="badge rounded-pill text-bg-light border mb-3">
-                100% Plant Based
-            </span>
+        <span class="badge rounded-pill plant-badge px-3 py-2 mb-3">
+    🌱 100% Plant Based
+</span>
 
-            <h1 class="display-4 fw-bold mb-3">
-                Plan fresh.<br>
-                Eat green.
-            </h1>
+<h1 class="display-4 fw-bold mb-3">
+    Plan fresh.<br>
+    <span class="hero-green">Eat green.</span>
+</h1>
+
+            
+
+            
 
             <p class="lead text-muted mb-4">
                 Discover delicious vegan recipes
@@ -61,7 +65,7 @@ require "components/header.php";
 
             <div class="ratio ratio-4x3">
 
-                <img src="images/recipes/chickpea_avocado_salad.jpg"
+                <img src="images/recipes/homepage_fresh_bowl.jpg"
                      class="object-fit-cover rounded-4 shadow-sm"
                      alt="Chickpea avocado salad">
 
