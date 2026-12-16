@@ -13,6 +13,7 @@ CREATE TABLE `users` (
   `password_hash` VARCHAR(255) NOT NULL,
   `role`          ENUM('user','admin') NOT NULL DEFAULT 'user',
   `is_blocked`    BOOLEAN NOT NULL DEFAULT 0,
+  `picture`       VARCHAR(255) NULL COMMENT 'profile picture file name',
   `created_at`    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_users_email` (`email`)
