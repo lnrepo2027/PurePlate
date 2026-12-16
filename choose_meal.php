@@ -381,29 +381,51 @@ require "components/header.php";
 
             $recipeCount++;
 
+            // RECIPE DETAILS LINK
+
+            $detailLink = "meal_recipe.php?" . http_build_query([
+                "id" => $recipe["id"],
+                "date" => $date,
+                "meal" => $meal,
+                "week" => $week,
+                "category" => $selectedCategory,
+                "search" => $search,
+                "dietary" => $selectedDiet
+            ]);
+
         ?>
 
             <div class="col-12 col-sm-6 col-md-4">
 
                 <div class="card h-100 rounded-4 overflow-hidden shadow-sm border-0">
 
+                    <!-- CLICKABLE RECIPE IMAGE -->
+
                     <div class="ratio ratio-4x3">
 
-                        <?php if (!empty($recipe["image"])) { ?>
+                        <a href="<?= e($detailLink) ?>"
+                           aria-label="View recipe">
 
-                            <img src="images/recipes/<?= e(basename($recipe["image"])) ?>"
-                                 class="card-img-top object-fit-cover"
-                                 alt="<?= e($recipe["title"]) ?>">
+                            <?php if (!empty($recipe["image"])) { ?>
 
-                        <?php } else { ?>
+                                <img src="images/recipes/<?= e(basename($recipe["image"])) ?>"
+                                     class="card-img-top object-fit-cover w-100 h-100"
+                                     alt="<?= e($recipe["title"]) ?>">
 
-                            <div class="bg-light d-flex align-items-center justify-content-center">
-                                No image
-                            </div>
+                            <?php } else { ?>
 
-                        <?php } ?>
+                                <div class="bg-light d-flex align-items-center justify-content-center h-100">
+                                    No image
+                                </div>
+
+                            <?php } ?>
+
+                        </a>
 
                     </div>
+
+
+                    <!-- RECIPE INFORMATION -->
 
                     <div class="card-body text-center d-flex flex-column">
 
@@ -444,6 +466,16 @@ require "components/header.php";
                             <?php } ?>
 
                         </div>
+
+
+                        <!-- VIEW RECIPE BUTTON -->
+
+                        <a href="<?= e($detailLink) ?>"
+                           class="btn btn-outline-success w-100 mb-2">
+
+                            View Recipe
+
+                        </a>
 
 
                         <!-- ADD TO PLANNER -->

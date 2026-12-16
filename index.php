@@ -25,20 +25,24 @@ require "components/header.php";
 
 <!-- HERO SECTION -->
 
-<section class="container py-5">
+<section class="container py-5 hero-section">
 
     <div class="row align-items-center g-4">
 
         <div class="col-lg-6">
 
-            <span class="badge rounded-pill text-bg-light border mb-3">
-                100% Plant Based
-            </span>
+        <span class="badge rounded-pill plant-badge px-3 py-2 mb-3">
+    🌱 100% Plant Based
+</span>
 
-            <h1 class="display-4 fw-bold mb-3">
-                Plan fresh.<br>
-                Eat green.
-            </h1>
+<h1 class="display-4 fw-bold mb-3">
+    Plan fresh.<br>
+    <span class="hero-green">Eat green.</span>
+</h1>
+
+            
+
+            
 
             <p class="lead text-muted mb-4">
                 Discover delicious vegan recipes
@@ -61,7 +65,7 @@ require "components/header.php";
 
             <div class="ratio ratio-4x3">
 
-                <img src="images/recipes/chickpea_avocado_salad.jpg"
+                <img src="images/recipes/hero_pureplate.jpg"
                      class="object-fit-cover rounded-4 shadow-sm"
                      alt="Chickpea avocado salad">
 
@@ -200,78 +204,50 @@ require "components/header.php";
 
 <section class="container py-5">
 
-    <h2 class="text-center fw-bold">
-        How It Works
-    </h2>
+    <div class="row align-items-center g-5">
 
-    <p class="text-center text-muted mb-5">
-        Your weekly meals in three simple steps.
-    </p>
-
-    <div class="row g-4">
-
-        <div class="col-md-4">
-
-            <div class="card text-center h-100 rounded-4 shadow-sm border-0">
-
-                <div class="card-body p-4">
-
-                    <div class="display-5 mb-3">🥗</div>
-
-                    <h5 class="fw-bold">
-                        1. Discover Recipes
-                    </h5>
-
-                    <p class="text-muted mb-0">
-                        Explore delicious plant-based recipes.
-                    </p>
-
-                </div>
-
-            </div>
-
+        <div class="col-lg-5">
+            <img src="images/recipes/homepage_fresh_bowl.jpg"
+                 class="img-fluid rounded-4 shadow-sm"
+                 alt="How PurePlate works">
         </div>
 
-        <div class="col-md-4">
+        <div class="col-lg-7">
 
-            <div class="card text-center h-100 rounded-4 shadow-sm border-0">
+            <h2 class="fw-bold mb-3">
+                How It Works
+            </h2>
 
-                <div class="card-body p-4">
+            <p class="text-muted mb-4">
+                From inspiration to your table.
+            </p>
 
-                    <div class="display-5 mb-3">📅</div>
-
-                    <h5 class="fw-bold">
-                        2. Plan Your Week
-                    </h5>
-
-                    <p class="text-muted mb-0">
-                        Pick the recipes you want to cook.
-                    </p>
-
-                </div>
-
+            <div class="mb-4">
+                <p class="mb-1 fw-bold" style="color: var(--pp-plum);">01</p>
+                <h5 class="fw-bold">Discover</h5>
+                <p class="text-muted mb-0">
+                    Find delicious plant-based recipes that inspire you.
+                </p>
             </div>
 
-        </div>
+            <hr>
 
-        <div class="col-md-4">
+            <div class="mb-4">
+                <p class="mb-1 fw-bold" style="color: var(--pp-plum);">02</p>
+                <h5 class="fw-bold">Plan</h5>
+                <p class="text-muted mb-0">
+                    Organize your meals for the week ahead.
+                </p>
+            </div>
 
-            <div class="card text-center h-100 rounded-4 shadow-sm border-0">
+            <hr>
 
-                <div class="card-body p-4">
-
-                    <div class="display-5 mb-3">🍲</div>
-
-                    <h5 class="fw-bold">
-                        3. Cook & Enjoy
-                    </h5>
-
-                    <p class="text-muted mb-0">
-                        Enjoy your delicious vegan meals.
-                    </p>
-
-                </div>
-
+            <div>
+                <p class="mb-1 fw-bold" style="color: var(--pp-plum);">03</p>
+                <h5 class="fw-bold">Enjoy</h5>
+                <p class="text-muted mb-0">
+                    Cook fresh meals and enjoy every bite.
+                </p>
             </div>
 
         </div>
@@ -279,7 +255,6 @@ require "components/header.php";
     </div>
 
 </section>
-
 
 <!-- WEEKLY MEAL PLANNER PREVIEW -->
 

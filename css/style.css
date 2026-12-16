@@ -1,74 +1,196 @@
-/* PurePlate brand colours (taken from the logo) */
+/* PurePlate brand colours */
+
 :root {
-    --pp-plum: #45274f;        /* logo background */
-    --pp-plum-dark: #331c3b;   /* hover */
-    --pp-lavender: #e5d6eb;    /* logo slogan text */
-    --pp-green: #4f8a5b;       /* "live green" accent */
-    --pp-cream: #faf7fb;       /* page background */
+  --pp-plum: #302c27;
+  --pp-plum-dark: #211e1a;
+  --pp-lavender: #eae2d5;
+  --pp-green: #4f8a5b;
+  --pp-cream: #f7f4ee;
+  --pp-terracotta: #a35d43;
 }
+
+/* General design */
 
 body {
-    font-family: "Nunito", system-ui, sans-serif;
-    background: var(--pp-cream);
-    color: #2b2230;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
+  font-family: "Nunito", system-ui, sans-serif;
+  background: var(--pp-cream);
+  color: #302c27;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
-main { flex: 1; }
+main {
+  flex: 1;
+}
 
-a { color: var(--pp-plum); }
+a {
+  color: var(--pp-plum);
+}
 
-/* Logo in the navbar */
-.navbar-brand { color: var(--pp-plum); font-size: 1.4rem; }
-.navbar-brand:hover { color: var(--pp-plum-dark); }
+h1,
+h2 {
+  font-family: Georgia, serif;
+  color: var(--pp-plum);
+}
+
+/* Navigation */
+
+.pp-navbar {
+  background-color: white;
+}
+
+.navbar-brand {
+  color: var(--pp-plum);
+  font-size: 1.4rem;
+}
+
+.navbar-brand:hover {
+  color: var(--pp-terracotta);
+}
+
+.pp-navbar .nav-link {
+  color: var(--pp-plum);
+  font-weight: 600;
+  padding: 8px 14px;
+}
+
+.pp-navbar .nav-link:hover,
+.pp-navbar .nav-link.active {
+  color: var(--pp-terracotta);
+  text-decoration: underline;
+}
+
+/* Logo */
+
 .logo-mark {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    background: var(--pp-plum);
-    color: #fff;
-    display: inline-grid;
-    place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  background: var(--pp-plum);
+  color: white;
+  display: inline-grid;
+  place-items: center;
 }
-.logo-mark svg { width: 20px; height: 20px; }
 
-/* Buttons: Bootstrap's "success" classes recoloured to plum */
-.btn-success { background: var(--pp-plum); border-color: var(--pp-plum); }
+.logo-mark svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Buttons */
+
+.btn {
+  border-radius: 6px;
+}
+
+.btn-success {
+  background-color: var(--pp-terracotta);
+  border-color: var(--pp-terracotta);
+}
+
 .btn-success:hover,
-.btn-success:focus { background: var(--pp-plum-dark); border-color: var(--pp-plum-dark); }
-.btn-outline-success { color: var(--pp-plum); border-color: var(--pp-plum); }
-.btn-outline-success:hover { background: var(--pp-plum); border-color: var(--pp-plum); color: #fff; }
-
-.form-control:focus {
-    border-color: var(--pp-plum);
-    box-shadow: 0 0 0 .25rem rgba(69, 39, 79, .2);
+.btn-success:focus {
+  background-color: #854630;
+  border-color: #854630;
 }
 
-.auth-card { border: none; border-radius: 1rem; }
+.btn-outline-success {
+  color: var(--pp-plum);
+  border-color: var(--pp-plum);
+}
+
+.btn-outline-success:hover {
+  background-color: var(--pp-plum);
+  border-color: var(--pp-plum);
+  color: white;
+}
+
+/* Homepage */
+
+.hero-section h1 {
+  color: var(--pp-plum);
+}
+
+.hero-green {
+  color: var(--pp-plum);
+  font-style: italic;
+}
+
+.plant-badge {
+  background-color: var(--pp-lavender);
+  color: var(--pp-terracotta);
+}
+
+.home-page section.bg-light {
+  background-color: var(--pp-lavender) !important;
+}
+
+.home-page .rounded-4 {
+  border-radius: 6px !important;
+}
+
+/* Forms */
+
+.form-control:focus,
+.form-check-input:focus {
+  border-color: var(--pp-terracotta);
+  box-shadow: 0 0 0 0.25rem rgba(163, 93, 67, 0.15);
+}
+
+.form-check-input:checked {
+  background-color: var(--pp-terracotta);
+  border-color: var(--pp-terracotta);
+}
+
+.auth-card {
+  border: none;
+  border-radius: 8px;
+}
+
+/* Recipe cards */
+
+.recipe-card {
+  transition: transform 0.15s ease;
+}
+
+.recipe-card:hover {
+  transform: translateY(-3px);
+}
+
+.recipe-text {
+  white-space: pre-line;
+  line-height: 1.9;
+}
+
+.upload-box {
+  border: 2px dashed #c9b9a8;
+  border-radius: 8px;
+  background: white;
+}
 
 .hero-placeholder {
-    aspect-ratio: 4 / 3;
-    background: var(--pp-lavender);
-    display: grid;
-    place-items: center;
-    color: var(--pp-plum);
+  aspect-ratio: 4 / 3;
+  background: var(--pp-lavender);
+  display: grid;
+  place-items: center;
+  color: var(--pp-plum);
 }
 
-/* Footer in logo style */
-.site-footer { background: var(--pp-plum); color: #fff; }
-.footer-slogan { color: var(--pp-lavender); }
+/* Footer */
 
-/* Recipe cards lift a little on hover */
-.recipe-card { transition: transform .15s ease, box-shadow .15s ease; }
-.recipe-card:hover { transform: translateY(-3px); box-shadow: 0 .5rem 1.25rem rgba(69, 39, 79, .15) !important; }
+.site-footer {
+  background: var(--pp-plum);
+  color: white;
+}
 
-/* Ingredients and instructions are saved one per line - show each on its own line */
-.recipe-text { white-space: pre-line; line-height: 1.9; }
+.footer-slogan {
+  color: var(--pp-lavender);
+}
 
-/* Dashed upload box on the Create Recipe page */
-.upload-box { border: 2px dashed #b9a6c2; border-radius: 1rem; background: #fff; }
+.pp-navbar {
+  background-color: #eae2d5;
+}
 
 /* Ticked checkboxes in our plum colour */
 .form-check-input:checked { background-color: var(--pp-plum); border-color: var(--pp-plum); }
@@ -79,3 +201,60 @@ a { color: var(--pp-plum); }
 .admin-tabs .nav-link.active { background: var(--pp-plum); color: #fff; }
 .stat-card { transition: transform .15s ease; }
 .stat-card:hover { transform: translateY(-3px); }
+.navbar-brand {
+  font-size: 1.7rem;
+}
+
+.pp-navbar .nav-link {
+  padding: 10px 18px;
+}
+
+.pp-navbar .btn-outline-success {
+  background-color: #302c27;
+  color: white;
+}
+
+/* Elegant purple design */
+
+:root {
+  --pp-plum: #45274f;
+  --pp-plum-dark: #331c3b;
+  --pp-terracotta: #45274f;
+}
+
+.pp-navbar {
+  background-color: var(--pp-plum);
+}
+
+.pp-navbar .navbar-brand,
+.pp-navbar .navbar-brand:hover,
+.pp-navbar .nav-link {
+  color: white;
+}
+
+.pp-navbar .nav-link:hover,
+.pp-navbar .nav-link.active {
+  color: white;
+  text-decoration: underline;
+}
+
+.pp-navbar .btn-outline-success {
+  background-color: transparent;
+  border-color: white;
+  color: white;
+}
+
+.pp-navbar .btn-outline-success:hover {
+  background-color: white;
+  color: var(--pp-plum);
+}
+
+.navbar-toggler-icon {
+  filter: invert(1);
+}
+
+.btn-success:hover,
+.btn-success:focus {
+  background-color: var(--pp-plum-dark);
+  border-color: var(--pp-plum-dark);
+}
