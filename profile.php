@@ -301,9 +301,10 @@ if ($updatePicture) {
 
 if (isset($_POST["change_password"])) {
 
-    $currentPassword = $_POST["current_password"] ?? "";
-    $newPassword = $_POST["new_password"] ?? "";
-    $confirmPassword = $_POST["confirm_password"] ?? "";
+    // only trim passwords, like on the register and login pages
+    $currentPassword = trim($_POST["current_password"] ?? "");
+    $newPassword = trim($_POST["new_password"] ?? "");
+    $confirmPassword = trim($_POST["confirm_password"] ?? "");
 
     // PASSWORD VALIDATION
 
@@ -319,10 +320,8 @@ if (isset($_POST["change_password"])) {
 
         $passwordError = "Please fill in all password fields.";
 
-    } elseif (!password_verify(
-        $currentPassword,
-        $row["password_hash"]
-    )) {
+    } elseif (hash("sha256", $currentPassword) != $row["password_hash"]) {
+        // same hashing as login.php and register.php (Day 8)
 
         $passwordError = "Your current password is incorrect.";
 
@@ -330,10 +329,10 @@ if (isset($_POST["change_password"])) {
 
         $passwordError = "The new password must have at least 8 characters.";
 
-    } elseif (strlen($newPassword) > 72
-        || strpos($newPassword, "\0") !== false) {
+    } elseif (!preg_match("/[a-zA-Z]/", $newPassword) || !preg_match("/[0-9]/", $newPassword)) {
 
-        $passwordError = "Please choose a valid password of up to 72 bytes.";
+        // same rule as on the register page
+        $passwordError = "The new password needs at least one letter and one number.";
 
     } elseif ($newPassword !== $confirmPassword) {
 
@@ -348,10 +347,8 @@ if (isset($_POST["change_password"])) {
 
     if ($passwordError == "") {
 
-        $hashedPassword = password_hash(
-            $newPassword,
-            PASSWORD_DEFAULT
-        );
+        // same hashing as login.php and register.php (Day 8)
+        $hashedPassword = hash("sha256", $newPassword);
 
         try {
 
