@@ -14,43 +14,73 @@ if (isset($_SESSION["user"])) {
     exit;
 }
 
-$sql = "SELECT * FROM users";
-$result = mysqli_query($connect, $sql);
-$rows = mysqli_fetch_all($result, MYSQLI_ASSOC);
+// Numbers for the overview cards
+$result = mysqli_query($connect, "SELECT * FROM users");
+$userCount = mysqli_num_rows($result);
+
+$result = mysqli_query($connect, "SELECT * FROM users WHERE is_blocked = 1");
+$blockedCount = mysqli_num_rows($result);
+
+$result = mysqli_query($connect, "SELECT * FROM recipes");
+$recipeCount = mysqli_num_rows($result);
+
+$result = mysqli_query($connect, "SELECT * FROM meal_plans");
+$planCount = mysqli_num_rows($result);
+
+mysqli_close($connect);
 
 $pageTitle = "Admin Dashboard";
+$activeTab = "dashboard";
 require "components/header.php";
 ?>
-<div class="container py-5">
-    <h1>Admin Dashboard</h1>
-    <p class="text-muted">Welcome, <?= e($_SESSION["name"]) ?>. User management comes next.</p>
 
-    <div class="table-responsive">
-        <table class="table align-middle">
-            <thead>
-                <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th></tr>
-            </thead>
-            <tbody>
-            <?php foreach ($rows as $row) { ?>
-                <tr>
-                    <td><?= e($row["name"]) ?></td>
-                    <td><?= e($row["email"]) ?></td>
-                    <td><?= e($row["role"]) ?></td>
-                    <td>
-                        <?php if ($row["is_blocked"] == 1) { ?>
-                            <span class="badge text-bg-danger">Blocked</span>
-                        <?php } else { ?>
-                            <span class="badge text-bg-success">Active</span>
-                        <?php } ?>
-                    </td>
-                    <td><?= $row["created_at"] ?></td>
-                </tr>
-            <?php } ?>
-            </tbody>
-        </table>
+<section class="container py-5">
+
+    <h1 class="fw-bold">Admin Dashboard</h1>
+    <p class="text-muted mb-4">Welcome, <?= e($_SESSION["name"]) ?>. Manage users, recipes and meal plans.</p>
+
+    <?php require "components/admin_nav.php"; ?>
+
+    <div class="row g-4">
+
+        <div class="col-sm-6 col-lg-3">
+            <a href="admin_users.php" class="card border-0 shadow-sm rounded-4 h-100 text-decoration-none text-reset stat-card">
+                <div class="card-body p-4">
+                    <p class="text-muted mb-1">Users</p>
+                    <p class="display-6 fw-bold mb-0"><?= $userCount ?></p>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <a href="admin_users.php" class="card border-0 shadow-sm rounded-4 h-100 text-decoration-none text-reset stat-card">
+                <div class="card-body p-4">
+                    <p class="text-muted mb-1">Blocked users</p>
+                    <p class="display-6 fw-bold mb-0"><?= $blockedCount ?></p>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <a href="admin_recipes.php" class="card border-0 shadow-sm rounded-4 h-100 text-decoration-none text-reset stat-card">
+                <div class="card-body p-4">
+                    <p class="text-muted mb-1">Recipes</p>
+                    <p class="display-6 fw-bold mb-0"><?= $recipeCount ?></p>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <a href="admin_meal_plans.php" class="card border-0 shadow-sm rounded-4 h-100 text-decoration-none text-reset stat-card">
+                <div class="card-body p-4">
+                    <p class="text-muted mb-1">Planned meals</p>
+                    <p class="display-6 fw-bold mb-0"><?= $planCount ?></p>
+                </div>
+            </a>
+        </div>
+
     </div>
-</div>
-<?php
-mysqli_close($connect);
-require "components/footer.php";
-?>
+
+</section>
+
+<?php require "components/footer.php"; ?>

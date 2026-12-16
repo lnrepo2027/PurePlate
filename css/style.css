@@ -73,3 +73,9 @@ a { color: var(--pp-plum); }
 /* Ticked checkboxes in our plum colour */
 .form-check-input:checked { background-color: var(--pp-plum); border-color: var(--pp-plum); }
 .form-check-input:focus { border-color: var(--pp-plum); box-shadow: 0 0 0 .25rem rgba(69, 39, 79, .2); }
+
+/* Admin tabs and overview cards */
+.admin-tabs .nav-link { color: var(--pp-plum); border: 1px solid var(--pp-plum); border-radius: 50rem; }
+.admin-tabs .nav-link.active { background: var(--pp-plum); color: #fff; }
+.stat-card { transition: transform .15s ease; }
+.stat-card:hover { transform: translateY(-3px); }
